@@ -1,11 +1,16 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(21);
+select plan(22);
 
-insert into auth.users (id) values
-  ('07000000-0000-4000-8000-000000000001'),
-  ('07000000-0000-4000-8000-000000000002');
+with test_users as (
+  insert into auth.users (id) values
+    ('07000000-0000-4000-8000-000000000001'),
+    ('07000000-0000-4000-8000-000000000002')
+  returning id
+)
+insert into public.terms_acceptances (user_id, terms_version)
+select id, public.current_terms_version() from test_users;
 select workspace_id as ws_a from memberships where user_id = '07000000-0000-4000-8000-000000000001' \gset
 select workspace_id as ws_b from memberships where user_id = '07000000-0000-4000-8000-000000000002' \gset
 select id as math_a from subjects where workspace_id = :'ws_a' and name = 'Matemática' \gset
@@ -120,6 +125,12 @@ select throws_ok(
     :'ws_b'
   ),
   '42501', null, 'A função exige uma professora do espaço na criação de aluno'
+);
+
+set local request.jwt.claim.sub = '07000000-0000-4000-8000-000000000002';
+select throws_ok(
+  format('select save_student(%L, %L, 100, false, %L, %L)', :'ws_a', 'Nome alterado', '{}', :'student_a'),
+  '42501', 'teacher_required', 'Outra professora não edita aluno do primeiro espaço'
 );
 
 select * from finish();

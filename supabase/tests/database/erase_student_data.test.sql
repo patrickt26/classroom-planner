@@ -3,9 +3,14 @@ create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 select plan(30);
 
-insert into auth.users (id) values
-  ('14200000-0000-4000-8000-000000000011'),
-  ('14200000-0000-4000-8000-000000000012');
+with test_users as (
+  insert into auth.users (id) values
+    ('14200000-0000-4000-8000-000000000011'),
+    ('14200000-0000-4000-8000-000000000012')
+  returning id
+)
+insert into public.terms_acceptances (user_id, terms_version)
+select id, public.current_terms_version() from test_users;
 select workspace_id as ws from memberships where user_id = '14200000-0000-4000-8000-000000000011' \gset
 select workspace_id as other_ws from memberships where user_id = '14200000-0000-4000-8000-000000000012' \gset
 select gen_random_uuid() as a, gen_random_uuid() as b, gen_random_uuid() as shared \gset

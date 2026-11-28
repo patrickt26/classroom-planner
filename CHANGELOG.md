@@ -16,9 +16,11 @@ O app segue o versionamento semântico. A versão MAIOR sobe quando algo deixa d
 - O cadastro de aluno exige a confirmação da autorização do responsável. A ficha mostra a data e permite registrar a autorização de alunos antigos (#119).
 - Em Configurações, a professora pode baixar um JSON com os dados do seu espaço e da conta e consultar o contato para pedir exclusão (#120).
 - O repositório declara todos os direitos reservados e documenta a criação do ícone do app com ajuda de IA (#137).
+- O CI verifica regressões de RLS, permissões, funções privilegiadas, visões e publicação Realtime no banco. Os privilégios de `anon` e `PUBLIC` nas sequências do schema `public` foram revogados (#147).
 
 ### Alterado
 
+- O banco exige o aceite da versão vigente dos termos, definida por `public.current_terms_version()`, para acessar os dados do espaço (#146).
 - Os links de confirmação de cadastro, convite e recuperação de senha apontam para o endereço configurado do app (#139).
 - Ao criar ou redefinir a senha, o app exige pelo menos 10 caracteres, com letras e números, conforme a regra do Supabase (#144).
 - A política de privacidade detalha os fornecedores, o contato do encarregado e o prazo de exclusão dos dados. O rodapé da página inicial e das páginas públicas reúne os termos, a política e o contato de privacidade (#117).
