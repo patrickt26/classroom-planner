@@ -66,6 +66,10 @@ select is_empty($sql$
     values
       -- Grava aluno, responsável e vínculos juntos, com autorização.
       ('public.save_student(uuid,text,integer,boolean,uuid[],uuid,date,uuid,text,text,uuid,text,text,text,boolean,boolean)'),
+      -- Restringe o arquivamento e a reativação a alunos ainda identificáveis da professora.
+      ('public.set_student_archived(uuid,uuid,boolean)'),
+      -- Exclui dados do aluno arquivado e anonimiza o histórico financeiro na mesma transação.
+      ('public.erase_student_data(uuid,uuid)'),
       -- Quita cobranças e registra o pagamento na mesma transação.
       ('public.record_payment(uuid,uuid,uuid[],date,public.payment_method,text)'),
       -- Reabre cobranças preservando o histórico do pagamento.

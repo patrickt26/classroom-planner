@@ -75,7 +75,7 @@ test("professora convidada define a senha pelo e-mail e entra em uma nova sessã
 }) => {
   const admin = localAdmin();
   const email = `professora-${randomUUID()}@example.test`;
-  const password = `Senha-ficticia-1-${randomUUID()}`;
+  const password = "senha-ficticia-1";
   const { error } = await admin.auth.admin.inviteUserByEmail(email);
   expect(error).toBeNull();
 
@@ -116,7 +116,7 @@ test("a API rejeita uma versão antiga e a tela exige o aceite vigente", async (
 }) => {
   const admin = localAdmin();
   const email = `professora-${randomUUID()}@example.test`;
-  const password = `Senha-ficticia-1-${randomUUID()}`;
+  const password = "senha-ficticia-1";
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
