@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import {
-  legalVersion,
-  legalVersionLabel,
-} from "../../../features/legal/version";
 
 export const metadata: Metadata = { title: "Política de privacidade" };
+
+const privacyPolicyUpdatedAt = "2026-11-30";
+const privacyPolicyUpdatedAtLabel = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "long",
+  timeZone: "UTC",
+}).format(new Date(privacyPolicyUpdatedAt));
 
 export default function PrivacyPage() {
   const officerName = process.env.NEXT_PUBLIC_PRIVACY_OFFICER_NAME?.trim();
@@ -18,7 +20,9 @@ export default function PrivacyPage() {
         </h1>
         <p className="text-sm text-muted-foreground">
           Última atualização em{" "}
-          <time dateTime={legalVersion}>{legalVersionLabel}</time>
+          <time dateTime={privacyPolicyUpdatedAt}>
+            {privacyPolicyUpdatedAtLabel}
+          </time>
         </p>
       </header>
       <div className="grid gap-6 leading-relaxed [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-brown">
@@ -87,6 +91,22 @@ export default function PrivacyPage() {
               <strong>Brevo.</strong> Envia os e-mails de convite e de troca de
               senha. Recebe o e-mail da professora e o conteúdo da mensagem. A
               empresa está sediada na União Europeia.
+            </li>
+            <li>
+              <strong>Cloudflare (Turnstile).</strong> Quando a proteção está
+              ativa, a Cloudflare recebe dados técnicos do acesso, como endereço
+              IP, informações do navegador e sinais do dispositivo. O Turnstile
+              atua nas telas de entrar, recuperar senha e criar conta. O
+              cadastro aberto fica desativado em produção. Usamos esses dados
+              com base no legítimo interesse de proteger o acesso contra robôs e
+              ataques de força bruta. A Cloudflare pode processar esses dados
+              fora do Brasil, o que pode envolver transferência internacional.{" "}
+              <a
+                className="inline-flex min-h-11 items-center underline underline-offset-4"
+                href="https://www.cloudflare.com/turnstile-privacy-policy/"
+              >
+                Adendo de privacidade do Turnstile
+              </a>
             </li>
           </ul>
           <p>

@@ -45,7 +45,7 @@ As chaves administrativas do Supabase e as credenciais SMTP ficam fora das vari�
 
 1. No painel do Cloudflare Turnstile, crie um widget em modo **Invisível** ou **Gerenciado** e autorize o hostname da aplicação.
 2. Na Vercel, configure a chave pública do widget em `NEXT_PUBLIC_TURNSTILE_SITE_KEY` no ambiente **Production**.
-3. Faça o deploy e confirme que a versão publicada carrega o widget.
+3. Faça o deploy e confirme que a versão publicada carrega o widget nas telas de entrar e recuperar senha. Para o modo invisível, confirme também que `/privacidade` descreve o tratamento de dados pela Cloudflare e inclui o [Adendo de privacidade do Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/).
 4. Só depois do deploy, no Supabase, abra **Authentication → Attack Protection → Enable Captcha protection → Turnstile**, cole a chave secreta e salve. Ativar a proteção antes do deploy bloqueia o login.
 5. Teste o login e a recuperação de senha, incluindo o recebimento do e-mail e a redefinição pelo link.
 
