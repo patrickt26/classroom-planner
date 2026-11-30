@@ -11,6 +11,8 @@ import {
 import { captchaError } from "./captcha";
 
 const auth = vi.hoisted(() => ({
+  getSession: vi.fn(),
+  mfa: { getAuthenticatorAssuranceLevel: vi.fn() },
   signInWithPassword: vi.fn(),
   signUp: vi.fn(),
   resetPasswordForEmail: vi.fn(),
@@ -37,6 +39,12 @@ const captchaToken = "token-ficticio";
 
 beforeEach(() => {
   vi.resetAllMocks();
+  auth.getSession.mockResolvedValue({
+    data: { session: { access_token: "test-token" } },
+  });
+  auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({
+    data: { currentLevel: "aal1", nextLevel: "aal1" },
+  });
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://app.example.test/");
   vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "");
   auth.signInWithPassword.mockResolvedValue({
@@ -167,6 +175,27 @@ function passwordForm() {
   form.set("password", password);
   return form;
 }
+
+test("login com fator ativo exige código antes de abrir o espaço", async () => {
+  auth.signInWithPassword.mockResolvedValue({ error: null });
+  auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({
+    data: { currentLevel: "aal1", nextLevel: "aal2" },
+  });
+  await login(null, form());
+  expect(redirect).toHaveBeenCalledExactlyOnceWith("/verificar");
+});
+
+test("a ação de recuperação exige o código antes de salvar a nova senha", async () => {
+  auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({
+    data: { currentLevel: "aal1", nextLevel: "aal2" },
+  });
+  vi.mocked(redirect).mockImplementationOnce(() => {
+    throw new Error("redirect");
+  });
+  await expect(resetPassword(null, passwordForm())).rejects.toThrow("redirect");
+  expect(redirect).toHaveBeenCalledWith("/verificar?destino=nova-senha");
+  expect(auth.updateUser).not.toHaveBeenCalled();
+});
 
 test("saída de todos os aparelhos usa escopo global e exibe aviso", async () => {
   await logoutEverywhere();

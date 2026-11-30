@@ -1,13 +1,16 @@
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { requiredAuthPath } from "@/features/auth/assurance";
 import { getCurrentAcceptance } from "@/features/legal/queries";
 import { createClient, getAuthenticatedUserId } from "@/lib/supabase/server";
 
 export const requireTeacherWorkspace = cache(async () => {
   const userId = await getAuthenticatedUserId();
   if (!userId) redirect("/entrar");
-  if (!(await getCurrentAcceptance())) redirect("/aceitar-termos");
   const client = await createClient();
+  const authPath = await requiredAuthPath(client);
+  if (authPath) redirect(authPath);
+  if (!(await getCurrentAcceptance())) redirect("/aceitar-termos");
   const { data, error } = await client
     .from("memberships")
     .select("workspaces(workspace_id,name,brand,time_zone,week_start)")

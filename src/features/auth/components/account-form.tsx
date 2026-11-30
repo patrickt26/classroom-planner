@@ -18,6 +18,8 @@ type Field = {
       options?: undefined;
       type?: "email" | "password";
       autoComplete?: string;
+      inputMode?: "numeric";
+      pattern?: string;
       minLength?: number;
       maxLength?: number;
     }

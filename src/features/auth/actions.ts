@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import type { FormFeedback } from "@/components/ui/alert";
 import { createClient } from "@/lib/supabase/server";
+import { requiredAuthPath } from "./assurance";
 import { captchaError } from "./captcha";
 import {
   captchaTokenSchema,
@@ -65,7 +66,7 @@ export async function login(
       variant: "error",
       message: "Confira o e-mail, a senha e a confirmação do cadastro.",
     };
-  redirect("/");
+  redirect((await requiredAuthPath(client)) ?? "/");
 }
 
 export async function signup(
@@ -144,6 +145,8 @@ export async function resetPassword(
       message: `Use uma senha de ${passwordRequirements}.`,
     };
   const client = await createClient();
+  const authPath = await requiredAuthPath(client, true);
+  if (authPath) redirect(authPath);
   const { error } = await client.auth.updateUser({ password: password.data });
   if (error)
     return {

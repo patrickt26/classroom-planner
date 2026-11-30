@@ -7,6 +7,7 @@ O Marco 1, **O dia a dia**, está concluído e o app está no ar. A versão **1.
 ## O que o app faz hoje
 
 - **Acesso por convite.** Após definir a senha, a professora aceita os Termos de uso e a Política de privacidade para entrar no espaço. O app e o banco exigem o aceite da versão vigente. O app solicita novo aceite quando a versão muda. A data e a versão aceitas ficam em Configurações. A professora pode recuperar a senha por e-mail. Os e-mails de autenticação seguem a identidade visual do app.
+- **Verificação em duas etapas (opcional).** Em **Configurações → Verificação em duas etapas**, escaneie o QR code ou digite a chave manual no aplicativo autenticador. Confirme o primeiro código para ativar. Cada novo login, a recuperação de senha e a desativação passam a exigir um código do aplicativo. Se perder o celular, procure quem administra a plataforma. [Recuperação de acesso](docs/recuperar-autenticador.md)
 - **Sessões.** Em **Configurações → Conta**, use **Sair de todos os aparelhos** para revogar todas as sessões. Ao redefinir a senha, o app encerra as outras sessões e mantém o acesso no aparelho usado para redefini-la. Nos outros aparelhos, um token de acesso já emitido pode continuar válido até expirar.
 - **Hoje.** Veja as aulas do dia, abra o planejamento direto pelo cartão da aula e confira os registros, as reposições e as cobranças pendentes.
 - **Alunos e responsáveis.** Confirme a autorização do responsável ao cadastrar um aluno. Na ficha, consulte a data da autorização, registre-a para alunos antigos e acompanhe o histórico de aulas. Você também pode buscar, editar e arquivar alunos e manter os vínculos com responsáveis. Para atender a um pedido de exclusão, abra a ficha arquivada e confirme o nome do aluno. As cobranças e os pagamentos passam a exibir “Aluno removido”. [Roteiro para a professora](docs/pedido-de-exclusao.md)
@@ -58,6 +59,8 @@ O seed cria as datas de exemplo em relação ao dia, à semana e ao mês em que 
 Para testar o primeiro acesso, entre com `primeiro.acesso@example.test` e a mesma senha fictícia. Essa conta começa com o aceite pendente. A conta principal já aceitou a versão vigente.
 
 Para testar a saída de todos os aparelhos, entre com `professora.sessoes@example.test` e a mesma senha fictícia em duas sessões separadas.
+
+Para testar a verificação em duas etapas, use `professora.autenticador@example.test` com a mesma senha fictícia. O E2E cadastra o autenticador nessa conta, gera os códigos em memória e captura Configurações e a tela de verificação em 375, 768 e 1280 px na pasta de resultados do Playwright.
 
 - **Hoje:** aulas no dia da carga e pendências de registro, reposição e cobrança.
 - **Alunos:** quatro fichas fictícias com responsáveis vinculados, incluindo um responsável compartilhado. A linha do tempo mostra exemplos de falta, reposição realizada e registro pós-aula. Abra o registro para consultar o histórico de edições.

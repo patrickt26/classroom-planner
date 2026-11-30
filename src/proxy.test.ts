@@ -1,4 +1,10 @@
 import {
+  AuthApiError,
+  AuthInvalidJwtError,
+  AuthRetryableFetchError,
+  AuthSessionMissingError,
+} from "@supabase/supabase-js";
+import {
   unstable_doesMiddlewareMatch,
   unstable_getResponseFromNextConfig,
 } from "next/experimental/testing/server";
@@ -8,9 +14,21 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import nextConfig from "../next.config";
 import { config, proxy } from "./proxy";
 
-const { getClaims } = vi.hoisted(() => ({ getClaims: vi.fn() }));
+const { getClaims, getSession, getAuthenticatorAssuranceLevel } = vi.hoisted(
+  () => ({
+    getClaims: vi.fn(),
+    getSession: vi.fn(),
+    getAuthenticatorAssuranceLevel: vi.fn(),
+  }),
+);
 vi.mock("@supabase/ssr", () => ({
-  createServerClient: () => ({ auth: { getClaims } }),
+  createServerClient: () => ({
+    auth: {
+      getClaims,
+      getSession,
+      mfa: { getAuthenticatorAssuranceLevel },
+    },
+  }),
 }));
 
 beforeEach(() => {
@@ -18,6 +36,12 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "test-key");
   vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "");
   getClaims.mockReset().mockResolvedValue({ data: null });
+  getSession.mockReset().mockResolvedValue({
+    data: { session: { access_token: "test-token" } },
+  });
+  getAuthenticatorAssuranceLevel
+    .mockReset()
+    .mockResolvedValue({ data: { currentLevel: "aal1", nextLevel: "aal1" } });
 });
 
 function request(path: string) {
@@ -137,6 +161,7 @@ test.each([
   "/configuracoes/perfil",
   "/cobrancas",
   "/nova-senha",
+  "/verificar",
   "/aceitar-termos",
   "/alunos",
   "/alunos/novo",
@@ -153,6 +178,67 @@ test.each([
   getClaims.mockResolvedValue({ data: { claims: { sub: "teacher" } } });
   const authenticated = await proxy(request(path));
   expect(authenticated.headers.get("x-middleware-next")).toBe("1");
+});
+
+test.each([
+  new AuthSessionMissingError(),
+  new AuthInvalidJwtError("JWT inválido"),
+  ...[
+    "session_not_found",
+    "session_expired",
+    "bad_jwt",
+    "refresh_token_not_found",
+    "refresh_token_already_used",
+  ].map((code) => new AuthApiError(code, 400, code)),
+  new AuthApiError("Sem autorização", 401, undefined),
+  new AuthApiError("Acesso negado", 403, undefined),
+])("redireciona para o login quando o MFA retorna $message", async (error) => {
+  getClaims.mockResolvedValue({ data: { claims: { sub: "teacher" } } });
+  getAuthenticatorAssuranceLevel.mockResolvedValue({ data: null, error });
+  const response = await proxy(request("/alunos"));
+  expect(response.headers.get("location")).toBe("http://localhost:3000/entrar");
+});
+
+test.each([
+  new AuthRetryableFetchError("Falha de rede", 0),
+  new AuthApiError("Serviço indisponível", 503, "unexpected_failure"),
+])("propaga a falha de verificação em caso de $message", async (error) => {
+  getClaims.mockResolvedValue({ data: { claims: { sub: "teacher" } } });
+  getAuthenticatorAssuranceLevel.mockResolvedValue({ data: null, error });
+  await expect(proxy(request("/alunos"))).rejects.toThrow(
+    "Não foi possível verificar a segurança da sessão.",
+  );
+});
+
+test("falha ao consultar a sessão interrompe a verificação de MFA", async () => {
+  getClaims.mockResolvedValue({ data: { claims: { sub: "teacher" } } });
+  getSession.mockResolvedValue({
+    data: { session: null },
+    error: new AuthRetryableFetchError("Falha de rede", 0),
+  });
+  await expect(proxy(request("/alunos"))).rejects.toThrow(
+    "Não foi possível verificar a segurança da sessão.",
+  );
+  expect(getAuthenticatorAssuranceLevel).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["/", "/verificar"],
+  ["/alunos", "/verificar"],
+  ["/configuracoes/dados", "/verificar"],
+  ["/nova-senha", "/verificar?destino=nova-senha"],
+])("encaminha a sessão pendente em %s ao segundo fator", async (path, next) => {
+  getClaims.mockResolvedValue({ data: { claims: { sub: "teacher" } } });
+  getAuthenticatorAssuranceLevel.mockResolvedValue({
+    data: { currentLevel: "aal1", nextLevel: "aal2" },
+  });
+  const response = await proxy(request(path));
+  expect(response.headers.get("location")).toBe(
+    new URL(next, "http://localhost:3000").href,
+  );
+  expect((await proxy(request(next))).headers.get("x-middleware-next")).toBe(
+    "1",
+  );
 });
 
 test.each([
