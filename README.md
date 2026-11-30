@@ -50,7 +50,7 @@ pnpm dev
 
 Abra [localhost:3000](http://localhost:3000) para ver a apresentação do app. Em [Entrar](http://localhost:3000/entrar), use a conta fictícia do seed, `professora.exemplo@example.test`, com a senha local `senha-de-teste`.
 
-Deixe `NEXT_PUBLIC_TURNSTILE_SITE_KEY` vazia no ambiente local e no CI. Em produção, o Cloudflare Turnstile protege o login, a recuperação de senha e o cadastro após a ativação no Supabase. A ordem de ativação está no [checklist de deploy](docs/checklist-de-deploy.md#proteção-contra-robôs).
+Deixe `NEXT_PUBLIC_TURNSTILE_SITE_KEY` vazia no ambiente local e no CI. Quando ativado, o Cloudflare Turnstile protege as telas de entrar, recuperar senha e criar conta. O cadastro aberto fica desativado em produção. A [Política de Privacidade](src/app/(publico)/privacidade/page.tsx) descreve os dados técnicos tratados pelo serviço. A ordem de ativação está no [checklist de deploy](docs/checklist-de-deploy.md#proteção-contra-robôs).
 
 ### O que explorar com o seed
 

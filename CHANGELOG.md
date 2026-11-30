@@ -22,6 +22,8 @@ O app segue o versionamento semântico. A versão MAIOR sobe quando algo deixa d
 
 ### Alterado
 
+- A política de privacidade explica quais dados técnicos o Cloudflare Turnstile trata para proteger o acesso e inclui o link para o adendo de privacidade do serviço (#157).
+
 - O banco exige o aceite da versão vigente dos termos, definida por `public.current_terms_version()`, para acessar os dados do espaço (#146).
 - Os links de confirmação de cadastro, convite e recuperação de senha apontam para o endereço configurado do app (#139).
 - Ao criar ou redefinir a senha, o app exige pelo menos 10 caracteres, com letras e números, conforme a regra do Supabase (#144).
