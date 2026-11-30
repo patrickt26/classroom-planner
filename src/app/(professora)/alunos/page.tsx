@@ -7,6 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatReais } from "@/features/students/form-state";
 import { listStudents } from "@/features/students/queries";
+import { getUpcomingErasureDate } from "@/features/students/retention";
+
+const erasureDateFormat = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeZone: "UTC",
+});
 
 const notices = {
   cadastrado: "Aluno cadastrado.",
@@ -34,6 +40,15 @@ export default async function StudentsPage({
   const { students, filters, hasNextPage } = await listStudents(params);
   const notice = noticeSchema.safeParse(params.aviso);
   const archived = filters.situacao === "arquivados";
+  const now = new Date();
+  const erasureDates = new Map<string, Date>();
+  if (archived) {
+    for (const student of students) {
+      if (!student.archived_at || student.anonymized_at) continue;
+      const date = getUpcomingErasureDate(student.archived_at, now);
+      if (date) erasureDates.set(student.id, date);
+    }
+  }
   const emptyActiveList =
     !archived &&
     !filters.busca &&
@@ -121,9 +136,16 @@ export default async function StudentsPage({
         </nav>
       </div>
 
+      {erasureDates.size > 0 && (
+        <Alert
+          variant="info"
+          message="Os dados destes alunos serão excluídos em breve. Reative o cadastro para cancelar a exclusão automática."
+        />
+      )}
       {students.length > 0 ? (
         <ul className="grid gap-3 xl:grid-cols-2">
           {students.map((student) => {
+            const erasureDate = erasureDates.get(student.id);
             const subjects = student.student_subjects
               .flatMap(({ subjects }) => (subjects ? [subjects.name] : []))
               .sort((a, b) => a.localeCompare(b, "pt-BR"));
@@ -160,6 +182,14 @@ export default async function StudentsPage({
                       ? "Gratuito"
                       : `${formatReais.format(student.hourly_rate / 100)} / hora`}
                   </p>
+                  {erasureDate && (
+                    <p className="mt-1.5 text-sm">
+                      Exclusão prevista a partir de{" "}
+                      <time dateTime={erasureDate.toISOString().slice(0, 10)}>
+                        {erasureDateFormat.format(erasureDate)}
+                      </time>
+                    </p>
+                  )}
                 </div>
                 {!student.anonymized_at && (
                   <Button variant="ghost" asChild>

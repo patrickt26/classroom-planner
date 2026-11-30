@@ -113,6 +113,12 @@ export default function PrivacyPage() {
               necessário ao cumprimento das obrigações legais.
             </li>
             <li>
+              Excluímos automaticamente os dados pessoais e pedagógicos dos
+              alunos arquivados 2 anos após o arquivamento. Os registros
+              financeiros ficam anonimizados pelo prazo necessário ao
+              cumprimento das obrigações legais.
+            </li>
+            <li>
               Apagamos os dados da conta e do espaço em até 30 dias após o
               pedido de exclusão da conta ou seu encerramento. Antes de
               encerrá-la, a professora deve baixar os dados que precisar guardar

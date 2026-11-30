@@ -278,5 +278,13 @@ begin
   insert into public.student_guardians (workspace_id, student_id, guardian_id, relationship)
   select ws, '14200000-0000-4000-8000-000000000001', id, 'Tutor'
   from public.guardians where workspace_id = ws and name = 'Responsável D';
+
+  -- Archived example inside the automatic erasure notice window.
+  insert into public.students (workspace_id, id, name, hourly_rate, archived_at)
+  values (ws, '14300000-0000-4000-8000-000000000001', 'Aluno com exclusão prevista',
+    8000, now() - interval '2 years' + interval '15 days');
+  insert into public.student_guardians (workspace_id, student_id, guardian_id, relationship)
+  select ws, '14300000-0000-4000-8000-000000000001', id, 'Tutor'
+  from public.guardians where workspace_id = ws and name = 'Responsável D';
 end;
 $$;

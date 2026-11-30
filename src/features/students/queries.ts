@@ -24,7 +24,7 @@ export async function listStudents(input: Record<string, unknown>) {
   let query = client
     .from("students")
     .select(
-      "id, name, hourly_rate, is_free, anonymized_at, grades(name), student_subjects(subjects(name))",
+      "id, name, hourly_rate, is_free, archived_at, anonymized_at, grades(name), student_subjects(subjects(name))",
     )
     .eq("workspace_id", workspace.workspace_id);
   query =
