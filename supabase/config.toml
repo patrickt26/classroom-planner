@@ -44,6 +44,10 @@ site_url = "http://localhost:3000"
 # Mantenha apenas URLs exatas de confirmação, sem curingas.
 additional_redirect_urls = ["http://localhost:3000/confirmar", "http://127.0.0.1:3000/confirmar"]
 
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
 [auth.email]
 enable_confirmations = true
 

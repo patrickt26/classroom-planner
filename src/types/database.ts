@@ -831,6 +831,10 @@ export type Database = {
         };
         Returns: boolean;
       };
+      has_required_assurance: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       has_role: {
         Args: {
           required_role: Database["public"]["Enums"]["workspace_role"];

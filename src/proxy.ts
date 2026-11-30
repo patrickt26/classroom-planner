@@ -18,6 +18,8 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/configuracoes/") ||
     pathname === "/aceitar-termos" ||
     pathname === "/aceitar-termos/" ||
+    pathname === "/verificar" ||
+    pathname === "/verificar/" ||
     pathname === "/nova-senha" ||
     pathname === "/nova-senha/";
 

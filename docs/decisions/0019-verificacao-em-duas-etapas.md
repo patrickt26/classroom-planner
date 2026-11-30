@@ -1,0 +1,7 @@
+# 0019 · Verificação em duas etapas por conta
+
+A professora escolhe se quer cadastrar um aplicativo autenticador. O Supabase Auth fornece o QR code e a chave manual, confirma a ativação com o primeiro código TOTP e emite uma sessão `aal2` após cada verificação. O app exige outro código para desativar o fator. Em caso de perda, o dono do projeto pode recuperar o acesso pelo painel. [Procedimento de recuperação](../recuperar-autenticador.md)
+
+O banco compara o nível do JWT com os fatores verificados da própria conta a cada consulta protegida. Uma sessão `aal1` continua suficiente enquanto o cadastro estiver pendente. Após a ativação, até um token emitido anteriormente precisa de `aal2` para acessar os dados pela API. A função `public.has_role` combina essa decisão com o aceite vigente e o papel no workspace. Políticas restritivas cobrem os vínculos e aceites usados no primeiro acesso. [Padrão de MFA em RLS do Supabase](https://supabase.com/docs/guides/auth/auth-mfa#database)
+
+A leitura de `auth.mfa_factors` exige privilégio. Como `has_role` executa com os privilégios de quem chama e o schema `private` reserva suas rotinas à aplicação, a função `public.has_required_assurance()` usa `SECURITY DEFINER` com `search_path` vazio. A função recebe zero parâmetros, consulta apenas `auth.uid()` e devolve um booleano. A migração concede execução a `authenticated` e registra a assinatura na lista revisada do teste de catálogo. Assim, a tabela de fatores e seus segredos permanecem restritos ao Auth.
