@@ -51,6 +51,7 @@ As chaves administrativas do Supabase e as credenciais SMTP ficam fora das vari�
 
 ## Supabase Auth e e-mail
 
+- [ ] No projeto, abra **Authentication → Multi-Factor**. Em **App Authenticator (TOTP)**, habilite cadastro de fatores (enrollment) e verificação (verification) e salve. Com uma conta controlada pela equipe, ative o autenticador em Configurações, saia e confirme que o próximo login pede o código. Confira também o código antes da redefinição da senha. [MFA no Supabase Auth](https://supabase.com/docs/guides/auth/auth-mfa)
 - [ ] Em URL Configuration, definir **Site URL** como a origem HTTPS da aplicação, sem barra final. Em **Redirect URLs**, cadastrar a URL exata dessa origem seguida de `/confirmar`.
 - [x] Cadastro aberto desativado em produção. O acesso ao piloto é por convite.
 - [ ] Em **Authentication → Sign In / Providers → Email**, conferir o mínimo de 10 caracteres e o requisito **Letters and digits** (pelo menos uma letra e um número).

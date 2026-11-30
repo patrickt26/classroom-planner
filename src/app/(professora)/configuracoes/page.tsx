@@ -1,13 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { logout } from "@/features/auth/actions";
 import { AccountForm } from "@/features/auth/components/account-form";
+import { CodeForm } from "@/features/auth/components/code-form";
+import { EnrollTotp } from "@/features/auth/components/enroll-totp";
 import { LogoutEverywhere } from "@/features/auth/components/logout-everywhere";
+import { disableTotp } from "@/features/auth/mfa-actions";
+import { getVerifiedTotp } from "@/features/auth/mfa-queries";
 import { CatalogSection } from "@/features/catalog/components/catalog-section";
 import { listCatalogItems } from "@/features/catalog/queries";
 import { LegalLinks } from "@/features/legal/components/legal-links";
 import { getCurrentAcceptance } from "@/features/legal/queries";
 import { saveWorkspace } from "@/features/workspace/actions";
 import { requireTeacherWorkspace } from "@/features/workspace/queries";
+import { createClient } from "@/lib/supabase/server";
 
 export default async function SettingsPage() {
   const [workspace, subjects, grades, acceptance] = await Promise.all([
@@ -17,6 +22,7 @@ export default async function SettingsPage() {
     getCurrentAcceptance(),
   ]);
   const acceptedAt = acceptance && new Date(acceptance.accepted_at);
+  const factor = await getVerifiedTotp(await createClient());
   const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
   return (
     <>
@@ -81,6 +87,20 @@ export default async function SettingsPage() {
             )}
             <LegalLinks />
           </footer>
+        </section>
+        <section className="grid gap-4 rounded-xl border bg-card p-5 sm:p-7">
+          <h2 className="text-xl font-semibold">Verificação em duas etapas</h2>
+          {factor ? (
+            <>
+              <p>
+                Ativa. Para desativar, confirme com um novo código do aplicativo
+                autenticador.
+              </p>
+              <CodeForm action={disableTotp} submit="Desativar verificação" />
+            </>
+          ) : (
+            <EnrollTotp />
+          )}
         </section>
         <section className="grid gap-4 rounded-xl border bg-card p-5 sm:p-7">
           <h2 className="text-xl font-semibold">Seus dados</h2>

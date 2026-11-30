@@ -64,6 +64,8 @@ $sql$, 'anon não executa rotinas SECURITY DEFINER da aplicação');
 select is_empty($sql$
   with allowed(signature) as (
     values
+      -- Lê os fatores protegidos do Auth e expõe apenas a decisão para auth.uid().
+      ('public.has_required_assurance()'),
       -- Grava aluno, responsável e vínculos juntos, com autorização.
       ('public.save_student(uuid,text,integer,boolean,uuid[],uuid,date,uuid,text,text,uuid,text,text,text,boolean,boolean)'),
       -- Restringe o arquivamento e a reativação a alunos ainda identificáveis da professora.

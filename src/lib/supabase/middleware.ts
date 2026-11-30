@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import type { Database } from "@/types/database";
+import { requiredAuthPath } from "../../features/auth/assurance";
 import { getSupabaseConfig } from "./config";
 
 export async function updateSession(
@@ -31,11 +32,19 @@ export async function updateSession(
   });
 
   const { data } = await supabase.auth.getClaims();
-  if (requiresSession && !data?.claims.sub) {
-    const login = NextResponse.redirect(new URL("/entrar", request.url));
-    for (const cookie of response.cookies.getAll()) login.cookies.set(cookie);
-    login.headers.set("Cache-Control", "private, no-store");
-    return login;
+  const path = request.nextUrl.pathname.replace(/\/$/, "") || "/";
+  let destination: string | null = null;
+  if (!data?.claims.sub) {
+    if (requiresSession) destination = "/entrar";
+  } else if ((requiresSession || path === "/") && path !== "/verificar") {
+    destination = await requiredAuthPath(supabase, path === "/nova-senha");
+  }
+  if (destination) {
+    const redirect = NextResponse.redirect(new URL(destination, request.url));
+    for (const cookie of response.cookies.getAll())
+      redirect.cookies.set(cookie);
+    redirect.headers.set("Cache-Control", "private, no-store");
+    return redirect;
   }
 
   return response;

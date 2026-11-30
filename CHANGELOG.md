@@ -9,6 +9,7 @@ O app segue o versionamento semântico. A versão MAIOR sobe quando algo deixa d
 ### Adicionado
 
 - Os dados pessoais e pedagógicos de alunos arquivados são excluídos automaticamente após 2 anos, com aviso na lista de arquivados nos 30 dias anteriores e anonimização dos registros financeiros (#143).
+- Em Configurações, a professora pode ativar a verificação em duas etapas por aplicativo autenticador. Com ela ativa, o login e a recuperação de senha pedem um código de seis dígitos (#141).
 - A professora pode excluir os dados de um aluno arquivado a pedido do responsável. As cobranças e os pagamentos ficam no histórico como “Aluno removido” (#142).
 - Em Configurações, a professora pode sair de todos os aparelhos. Ao redefinir a senha, o app encerra as outras sessões e mantém a atual (#145).
 - Proteção contra robôs com Cloudflare Turnstile no login, na recuperação de senha e no cadastro (#140).
