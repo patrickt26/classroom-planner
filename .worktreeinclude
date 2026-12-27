@@ -1,0 +1,2 @@
+# Ferramentas como o Orca copiam os arquivos listados aqui para cada nova worktree.
+.env.local
