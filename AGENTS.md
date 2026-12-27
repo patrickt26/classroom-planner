@@ -132,25 +132,38 @@ Para capturar a página autenticada inteira, use `--full` antes das rotas, como 
 - Deixe `pnpm build` a cargo do CI.
 - Consulte apenas os trechos de arquivo necessários para a tarefa. Reuse o resultado de uma checagem que já passou enquanto os arquivos e as condições relevantes estiverem iguais.
 
+## Trabalho em worktrees
+
+- Trabalhe em uma issue por worktree. Em paralelo, a pessoa indica o número da issue para cada agente, pois dois agentes podem escolher a mesma issue antes que um deles publique a branch.
+- Rode `pnpm install --frozen-lockfile` em cada worktree nova. Não compartilhe `node_modules` entre pastas.
+- Todas as worktrees usam o mesmo Supabase local, com as mesmas portas e o mesmo `project_id`. Trabalhe em apenas uma issue que altere `supabase/` por vez, pois `supabase db reset` apaga os dados locais usados pelas demais.
+- Os testes E2E e o script de prints dependem da porta 3000. Execute-os em uma worktree por vez.
+- A limpeza de branches locais é uma tarefa de manutenção. Só apague branches a pedido da pessoa e nunca apague uma branch aberta em qualquer worktree.
+
 ## Comando "next issue"
 
-Quando a mensagem for **"next issue"** (ou "próxima issue"), siga os passos abaixo. Quando a mensagem já informar o número (`issue N`), use a issue indicada, pule os passos 1 e 2 e leia a issue inteira antes de codar.
+Quando a mensagem for **"next issue"** (ou "próxima issue"), siga os passos abaixo.
+
+Para **`issue N`**, execute o passo 0 e leia a issue indicada por inteiro. Confira se já existe uma branch remota ou um PR aberto para ela usando as verificações do passo 2. Se houver qualquer um dos dois, **pare** e pergunte se deve continuar o trabalho existente. Caso contrário, siga para o passo 3.
 
 0. **Sincronize o repositório local** antes de qualquer coisa:
    - Se `git status` mostrar alterações não commitadas, **pare** e pergunte o que fazer com elas.
-   - `git switch main && git pull --ff-only && git fetch --prune`
-   - Apague os branches locais cujo branch remoto já foi removido (PRs mesclados):
-     `git branch -vv | grep ': gone]' | awk '{print $1}' | xargs -r git branch -D`
+   - Rode `git fetch --prune origin` na pasta atual.
 1. Liste as issues abertas do repositório pela API pública do GitHub:
    `curl -s "https://api.github.com/repos/patrickt26/classroom-planner/issues?state=open&per_page=100"`
    (ignore itens com o campo `pull_request`, que são PRs).
 2. Escolha a issue aberta de **menor número** que:
-   - pertença ao milestone aberto mais antigo (hoje, o Marco 1);
-   - tenha **todas** as issues da seção "Depende de" já fechadas;
-   - ainda não tenha um PR aberto que a mencione (`Closes #N`).
+   - pertença ao milestone aberto mais antigo **que tenha issue aberta**
+   - tenha **todas** as issues da seção "Depende de" já fechadas
+   - não tenha PR aberto que a mencione (`Closes #N`)
+   - não tenha branch remota. Confira se `git ls-remote --heads origin "*/<N>-*"` termina com sucesso e sem listar branches.
 3. Antes de codar, responda em uma linha qual issue vai resolver e por quê.
    Se a issue tiver a etiqueta **`modelo-forte`**, **pare** antes de codar e avise: "Esta issue pede GPT-6.2 Astra com raciocínio High. Troque o modelo e mande `next issue` de novo." Siga só se a pessoa confirmar que já está nesse modelo.
-4. Crie um branch a partir da `main` atualizada, no formato `<tipo>/<N>-<resumo>` (ex.: `chore/2-supabase-local`).
+4. Crie a branch a partir de `origin/main` e publique-a imediatamente para reservar a issue **antes de codar**. Substitua `<tipo>/<N>-<resumo>` pelo nome da branch, como `chore/2-supabase-local`.
+   ```sh
+   git switch --no-track -c <tipo>/<N>-<resumo> origin/main
+   git push -u origin HEAD
+   ```
 5. Resolva a issue seguindo todas as regras deste arquivo e abra o PR com `Closes #N`.
 
 Se não conseguir acessar a API do GitHub, ou se nenhuma issue cumprir os critérios, **não adivinhe**: pare e peça o número da issue.
